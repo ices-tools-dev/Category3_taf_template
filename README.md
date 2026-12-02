@@ -11,7 +11,8 @@ The advice rule calculations themselves are done by
 the ICES *rfb*, *rb*, and *chr* harvest control rules. This repository does not
 reimplement any of that logic - it implements `cat3advice` using the standard
 TAF data/model/output/report pipeline, and adds a few quality-of-life
-features - a long-format advice table, ICES rounding, a Word export - on top.
+features - a long-format advice table, ICES rounding, a Word export, and a
+Markdown report that can be read on GitHub - on top.
 
 ## Repository structure
 
@@ -39,10 +40,11 @@ Category3_taf_template/
 ├── model.R, model_rfb.R, ...
 ├── output.R, output_rfb.R, ...
 ├── report.R, report_rfb.R, ...
+├── utilities.R             # helper to write the Markdown report
 ├── data/                   # created by data.R - cleaned data tables
 ├── model/                  # created by model.R - saved rule objects
 ├── output/                 # created by output.R - advice table
-└── report/                 # created by report.R - plots, tables, docx
+└── report/                 # created by report.R - plots, tables, docx, md
 ```
 
 The `data/`, `model/`, `output/`, and `report/` directories, and
@@ -90,7 +92,13 @@ With the default rfb rule, this creates:
 - `model/`: `model_rfb.RData`
 - `output/`: `rfb_advice_table.csv`
 - `report/`: `r_b_rfb.png`, `f_rfb.png`, `lmean_rfb.png`,
-  `rfb_advice_table.csv`, `advice_rfb.docx`
+  `rfb_advice_table.csv`, `advice_rfb.docx`, `advice_rfb.md`
+
+`report/advice_rfb.md` is a Markdown report with the advice, the advice table,
+and the diagnostic plots, which GitHub displays as a formatted page. When the
+quality check workflow runs, the results are pushed to the
+`taf-docker-results` branch, where the report is at
+`taf-results/report/advice_rfb.md`.
 
 To start again from a clean state, run `clean()` to remove the generated
 folders and `clean.boot(force = TRUE)` to remove `boot/data/`.

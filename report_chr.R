@@ -2,12 +2,14 @@
 
 ## Before: model.RData (model/), chr_advice.csv (output/)
 ## After: i.png, b.png, f.png, lmean.png, hr.png, HR_target.png,
-##        chr_advice.csv (report/)
+##        chr_advice.csv, advice_chr.md (report/)
 
 library(TAF)
 library(cat3advice)
 library(officer)
 library(flextable)
+
+source("utilities.R")
 
 
 
@@ -60,3 +62,20 @@ ft <- set_table_properties(ft, layout = "autofit", width = 1)
 doc <- read_docx()
 doc <- body_add_flextable(doc, ft)
 print(doc, target = "report/advice_chr.docx")
+
+### ----------------------------------------------------------------------
+### Markdown report, rendered on GitHub
+### ----------------------------------------------------------------------
+
+write.report.md("report/advice_chr.md",
+                title = "Category 3 advice: chr rule",
+                advice = chr_advice,
+                table = chr_advice_table,
+                figures = c(
+                  "Biomass index (I)" = "i_chr.png",
+                  "Biomass safeguard (b)" = "b_chr.png",
+                  "Fishing pressure proxy (f)" = "f_chr.png",
+                  "Mean catch length (Lmean)" = "lmean_chr.png",
+                  "Harvest rate history" = "hr_chr.png",
+                  "Target harvest rate (HR target)" = "HR_target_chr.png"
+                ))
