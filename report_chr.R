@@ -60,7 +60,7 @@ write.taf(chr_advice_table, dir = "report")
 ### Reports: Word document, and Markdown rendered on GitHub
 ### ----------------------------------------------------------------------
 
-title <- "Category 3 advice: chr rule"
+### stock and section are set in config.R
 data_figures <- c("Catch time series" = "data/catch.png")
 figures <- c(
   "Biomass index (I)" = "report/i_chr.png",
@@ -71,7 +71,7 @@ figures <- c(
   "Target harvest rate (HR target)" = "report/HR_target_chr.png"
 )
 
-write.report.docx("report/advice_chr.docx", title, chr_advice_table,
-                  figures, data_figures)
-write.report.md("report/advice_chr.md", title, chr_advice_table,
-                figures, data_figures)
+write.report.docx("report/advice_chr.docx", stock, section, "chr",
+                  chr_advice_table, figures, data_figures)
+write.report.md("report/advice_chr.md", stock, section, "chr",
+                chr_advice_table, figures, data_figures)

@@ -33,66 +33,114 @@ plot.catch <- function(catch, units = "tonnes")
     ggplot2::theme(legend.position = "bottom")
 }
 
-## Reports contain only plots (PNG files made by the R scripts) and the
-## advice table, in three sections: Data, Advice table, and Diagnostic plots
-##   file:         path of the report file
-##   title:        report title
+## Reports
+##
+## The Word and Markdown reports have the same content, laid out like a
+## working group report chapter: the stock as the heading, then sections for
+## the catch data, the advice, and the diagnostic plots. Each section starts
+## with a sentence referring to its figures or table, and figures and tables
+## are numbered within the report section, with captions that start with the
+## stock name. The reports contain only text, the advice table, and PNG plots
+## made by the R scripts.
+##
+##   stock:        stock name, e.g. "Plaice in Division 7.e"
+##   section:      report section number, used to number figures and tables
+##   method:       advice rule, e.g. "rfb"
 ##   table:        advice table, a data frame with columns parameter and value
-##   figures:      named vector of PNG file paths, relative to the analysis
-##                 folder (e.g. "report/f_rfb.png"), where the names are the
-##                 captions
+##   figures:      named vector of PNG file paths of the diagnostic plots,
+##                 relative to the analysis folder (e.g. "report/f_rfb.png"),
+##                 where the names are the captions
 ##   data_figures: as figures, for plots of the input data
 
-## Write a Word report
-write.report.docx <- function(file, title, table, figures, data_figures)
+## Report content, as a list of blocks: headings, text, figures, and tables
+report.blocks <- function(stock, section, method, table, figures, data_figures)
 {
-  add.figures <- function(doc, x)
+  number <- function(i) paste0(section, ".", i)
+  refs <- function(i)
+    if(length(i) == 1) paste("Figure", number(i))
+    else paste0("Figures ", number(i[1]), " to ", number(i[length(i)]))
+  figure.blocks <- function(x, start)
   {
-    for(i in seq_along(x))
-    {
-      doc <- officer::body_add_img(doc, x[i], width = 6, height = 4.5)
-      doc <- officer::body_add_par(doc, names(x)[i], style = "Normal")
-    }
-    doc
+    unlist(lapply(seq_along(x), function(i)
+      list(list(type = "figure", file = x[[i]],
+                caption = paste0("Figure ", number(start + i - 1), ". ",
+                                 stock, ". ", sub("([^.])$", "\\1.",
+                                                  names(x)[i]))))),
+      recursive = FALSE)
   }
-  ft <- flextable::flextable(table)
-  ft <- flextable::set_table_properties(ft, layout = "autofit", width = 1)
+  n_data <- length(data_figures)
+  diag <- n_data + seq_along(figures)
 
-  doc <- officer::read_docx()
-  doc <- officer::body_add_par(doc, title, style = "heading 1")
-  doc <- officer::body_add_par(doc, "Data", style = "heading 2")
-  doc <- add.figures(doc, data_figures)
-  doc <- officer::body_add_par(doc, "Advice table", style = "heading 2")
-  doc <- flextable::body_add_flextable(doc, ft)
-  doc <- officer::body_add_par(doc, "Diagnostic plots", style = "heading 2")
-  doc <- add.figures(doc, figures)
+  c(list(list(type = "heading1", text = stock),
+         list(type = "text",
+              text = paste0("Category 3 advice, calculated with the ", method,
+                            " rule from the cat3advice package.")),
+         list(type = "heading2", text = "Catch data"),
+         list(type = "text",
+              text = paste0("Catches by year, as landings and discards, ",
+                            "and the catch advice are shown in ",
+                            refs(seq_len(n_data)), "."))),
+    figure.blocks(data_figures, 1),
+    list(list(type = "heading2", text = "Advice"),
+         list(type = "text",
+              text = paste0("The calculation of the catch advice with the ",
+                            method, " rule is given in Table ", number(1),
+                            ".")),
+         list(type = "table", data = table,
+              caption = paste0("Table ", number(1), ". ", stock, ". ",
+                               "Calculation of the catch advice with the ",
+                               method, " rule."))),
+    list(list(type = "heading2", text = "Diagnostic plots"),
+         list(type = "text",
+              text = paste0("The components of the ", method,
+                            " rule are shown in ", refs(diag), "."))),
+    figure.blocks(figures, n_data + 1))
+}
+
+## Write a Word report
+write.report.docx <- function(file, ...)
+{
+  doc <- read_docx()
+  for(b in report.blocks(...))
+  {
+    if(b$type == "table")
+    {
+      ft <- flextable(b$data)
+      ft <- set_table_properties(ft, layout = "autofit", width = 1)
+      doc <- body_add_par(doc, b$caption, style = "Table Caption")
+      doc <- body_add_flextable(doc, ft)
+    }
+    else if(b$type == "figure")
+    {
+      doc <- body_add_img(doc, b$file, width = 6, height = 4.5)
+      doc <- body_add_par(doc, b$caption, style = "Image Caption")
+    }
+    else
+    {
+      style <- c(heading1 = "heading 1", heading2 = "heading 2",
+                 text = "Normal")[[b$type]]
+      doc <- body_add_par(doc, b$text, style = style)
+    }
+  }
   print(doc, target = file)
 }
 
 ## Write a Markdown report, which GitHub renders with the plots
-write.report.md <- function(file, title, table, figures, data_figures)
+write.report.md <- function(file, ...)
 {
   ## image links are relative to the folder containing the Markdown file
   relative <- function(x)
     ifelse(dirname(x) == dirname(file), basename(x), file.path("..", x))
-  figures.md <- function(x)
-    paste0("### ", names(x), "\n\n", "![", names(x), "](", relative(x),
-           ")\n")
-  table_md <- c("| Parameter | Value |",
-                "|---|---|",
-                paste0("| ", table$parameter, " | ", table$value, " |"))
-
-  lines <- c(paste("#", title),
-             "",
-             "## Data",
-             "",
-             figures.md(data_figures),
-             "## Advice table",
-             "",
-             table_md,
-             "",
-             "## Diagnostic plots",
-             "",
-             figures.md(figures))
+  lines <- unlist(lapply(report.blocks(...), function(b)
+    switch(b$type,
+      heading1 = c(paste("#", b$text), ""),
+      heading2 = c(paste("##", b$text), ""),
+      text = c(b$text, ""),
+      figure = c(paste0("![", b$caption, "](", relative(b$file), ")"), "",
+                 paste0("*", b$caption, "*"), ""),
+      table = c(paste0("*", b$caption, "*"), "",
+                "| Parameter | Value |", "|---|---|",
+                paste0("| ", b$data$parameter, " | ", b$data$value, " |"),
+                ""))))
   writeLines(lines, file)
 }

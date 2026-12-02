@@ -35,13 +35,13 @@ write.taf(rb_advice_table, dir = "report")
 ### Reports: Word document, and Markdown rendered on GitHub
 ### ----------------------------------------------------------------------
 
-title <- "Category 3 advice: rb rule"
+### stock and section are set in config.R
 data_figures <- c("Catch time series" = "data/catch.png")
 figures <- c(
   "Biomass index trend (r) and biomass safeguard (b)" = "report/r_b_rb.png"
 )
 
-write.report.docx("report/advice_rb.docx", title, rb_advice_table,
-                  figures, data_figures)
-write.report.md("report/advice_rb.md", title, rb_advice_table,
-                figures, data_figures)
+write.report.docx("report/advice_rb.docx", stock, section, "rb",
+                  rb_advice_table, figures, data_figures)
+write.report.md("report/advice_rb.md", stock, section, "rb",
+                rb_advice_table, figures, data_figures)

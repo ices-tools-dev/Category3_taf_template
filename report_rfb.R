@@ -44,7 +44,7 @@ write.taf(rfb_advice_table, dir = "report")
 ### Reports: Word document, and Markdown rendered on GitHub
 ### ----------------------------------------------------------------------
 
-title <- "Category 3 advice: rfb rule"
+### stock and section are set in config.R
 data_figures <- c("Catch time series" = "data/catch.png")
 figures <- c(
   "Biomass index trend (r) and biomass safeguard (b)" = "report/r_b_rfb.png",
@@ -52,7 +52,7 @@ figures <- c(
   "Mean catch length (Lmean)" = "report/lmean_rfb.png"
 )
 
-write.report.docx("report/advice_rfb.docx", title, rfb_advice_table,
-                  figures, data_figures)
-write.report.md("report/advice_rfb.md", title, rfb_advice_table,
-                figures, data_figures)
+write.report.docx("report/advice_rfb.docx", stock, section, "rfb",
+                  rfb_advice_table, figures, data_figures)
+write.report.md("report/advice_rfb.md", stock, section, "rfb",
+                rfb_advice_table, figures, data_figures)

@@ -41,6 +41,7 @@ Category3_taf_template/
 ├── output.R, output_rfb.R, ...
 ├── report.R, report_rfb.R, ...
 ├── utilities.R             # helpers for the catch plot and reports
+├── config.R                # stock name and report section number
 ├── data/                   # created by data.R - cleaned data tables
 ├── model/                  # created by model.R - saved rule objects
 ├── output/                 # created by output.R - advice table
@@ -96,8 +97,10 @@ With the default rfb rule, this creates:
   `rfb_advice_table.csv`, `advice_rfb.docx`, `advice_rfb.md`
 
 `report/advice_rfb.md` and `report/advice_rfb.docx` are the same report, in
-Markdown and Word: the catch plot, the advice table, and the diagnostic plots.
-They contain only the PNG plots made by the R scripts and the advice table.
+Markdown and Word, laid out like a working group report chapter: sections for
+the catch data, the advice, and the diagnostic plots, with numbered figure and
+table captions. They contain only text, the advice table, and the PNG plots
+made by the R scripts.
 GitHub displays the Markdown report as a formatted page. When the quality
 check workflow runs, the results are pushed to the
 `taf-docker-results` branch, where the report is at
@@ -129,7 +132,11 @@ pipeline. It is started manually, from the **Actions** tab on GitHub.
    window, `Linf`, `Lref`, the von Bertalanffy `k`, and the discard rate. The
    discard rate is a **percentage** (e.g. `26.72`), not a proportion (e.g.
    `0.2672`).
-5. Run `taf.boot()` then `source.all()` as in the demo.
+5. Set the stock name and report section number in `config.R`. They are used
+   in the report heading, and to number the figure and table captions, as in
+   a working group report chapter (e.g. `stock <- "Plaice in Division 7.e"`
+   and `section <- 15` give "Figure 15.1. Plaice in Division 7.e. ...").
+6. Run `taf.boot()` then `source.all()` as in the demo.
 
 ## Currently implemented methods
 
