@@ -1,7 +1,8 @@
 ## Prepare plots and tables for report
 
 ## Before: model.RData (model/), rfb_advice.csv (output/)
-## After: r_b.png, f.png, lmean.png, rfb_advice.csv, advice_rfb.md (report/)
+## After: r_b.png, f.png, lmean.png, rfb_advice.csv,
+##        advice_rfb.docx, advice_rfb.md (report/)
 
 library(TAF)
 library(cat3advice)
@@ -39,23 +40,19 @@ dev.off()
 rfb_advice_table <- read.taf("output/rfb_advice_table.csv")
 write.taf(rfb_advice_table, dir = "report")
 
-ft <- flextable(rfb_advice_table)
-ft <- set_table_properties(ft, layout = "autofit", width = 1)
-
-doc <- read_docx()
-doc <- body_add_flextable(doc, ft)
-print(doc, target = "report/advice_rfb.docx")
-
 ### ----------------------------------------------------------------------
-### Markdown report, rendered on GitHub
+### Reports: Word document, and Markdown rendered on GitHub
 ### ----------------------------------------------------------------------
 
-write.report.md("report/advice_rfb.md",
-                title = "Category 3 advice: rfb rule",
-                advice = rfb_advice,
-                table = rfb_advice_table,
-                figures = c(
-                  "Biomass index trend (r) and biomass safeguard (b)" = "r_b_rfb.png",
-                  "Fishing pressure proxy (f)" = "f_rfb.png",
-                  "Mean catch length (Lmean)" = "lmean_rfb.png"
-                ))
+title <- "Category 3 advice: rfb rule"
+data_figures <- c("Catch time series" = "data/catch.png")
+figures <- c(
+  "Biomass index trend (r) and biomass safeguard (b)" = "report/r_b_rfb.png",
+  "Fishing pressure proxy (f)" = "report/f_rfb.png",
+  "Mean catch length (Lmean)" = "report/lmean_rfb.png"
+)
+
+write.report.docx("report/advice_rfb.docx", title, rfb_advice_table,
+                  figures, data_figures)
+write.report.md("report/advice_rfb.md", title, rfb_advice_table,
+                figures, data_figures)

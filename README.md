@@ -11,8 +11,8 @@ The advice rule calculations themselves are done by
 the ICES *rfb*, *rb*, and *chr* harvest control rules. This repository does not
 reimplement any of that logic - it implements `cat3advice` using the standard
 TAF data/model/output/report pipeline, and adds a few quality-of-life
-features - a long-format advice table, ICES rounding, a Word export, and a
-Markdown report that can be read on GitHub - on top.
+features - a long-format advice table, ICES rounding, and a report in Word
+and Markdown (which can be read on GitHub) - on top.
 
 ## Repository structure
 
@@ -40,11 +40,11 @@ Category3_taf_template/
 ├── model.R, model_rfb.R, ...
 ├── output.R, output_rfb.R, ...
 ├── report.R, report_rfb.R, ...
-├── utilities.R             # helper to write the Markdown report
+├── utilities.R             # helpers for the catch plot and reports
 ├── data/                   # created by data.R - cleaned data tables
 ├── model/                  # created by model.R - saved rule objects
 ├── output/                 # created by output.R - advice table
-└── report/                 # created by report.R - plots, tables, docx, md
+└── report/                 # created by report.R - plots and reports
 ```
 
 The `data/`, `model/`, `output/`, and `report/` directories, and
@@ -88,15 +88,18 @@ source.all()
 `source.all()` runs `data.R`, `model.R`, `output.R`, and `report.R` in turn.
 With the default rfb rule, this creates:
 
-- `data/`: `catch.csv`, `idx.csv`, `length.csv`
+- `data/`: `catch.csv`, `idx.csv`, `length.csv`, and `catch.png`, a plot of
+  the catch time series
 - `model/`: `model_rfb.RData`
 - `output/`: `rfb_advice_table.csv`
 - `report/`: `r_b_rfb.png`, `f_rfb.png`, `lmean_rfb.png`,
   `rfb_advice_table.csv`, `advice_rfb.docx`, `advice_rfb.md`
 
-`report/advice_rfb.md` is a Markdown report with the advice, the advice table,
-and the diagnostic plots, which GitHub displays as a formatted page. When the
-quality check workflow runs, the results are pushed to the
+`report/advice_rfb.md` and `report/advice_rfb.docx` are the same report, in
+Markdown and Word: the catch plot, the advice table, and the diagnostic plots.
+They contain only the PNG plots made by the R scripts and the advice table.
+GitHub displays the Markdown report as a formatted page. When the quality
+check workflow runs, the results are pushed to the
 `taf-docker-results` branch, where the report is at
 `taf-results/report/advice_rfb.md`.
 

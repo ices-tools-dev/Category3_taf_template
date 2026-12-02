@@ -1,7 +1,7 @@
 ## Prepare plots and tables for report
 
 ## Before: model.RData (model/), rb_advice.csv (output/)
-## After: r_b.png, rb_advice.csv, advice_rb.md (report/)
+## After: r_b.png, rb_advice.csv, advice_rb.docx, advice_rb.md (report/)
 
 library(TAF)
 library(cat3advice)
@@ -31,21 +31,17 @@ dev.off()
 rb_advice_table <- read.taf("output/rb_advice_table.csv")
 write.taf(rb_advice_table, dir = "report")
 
-ft <- flextable(rb_advice_table)
-ft <- set_table_properties(ft, layout = "autofit", width = 1)
-
-doc <- read_docx()
-doc <- body_add_flextable(doc, ft)
-print(doc, target = "report/advice_rb.docx")
-
 ### ----------------------------------------------------------------------
-### Markdown report, rendered on GitHub
+### Reports: Word document, and Markdown rendered on GitHub
 ### ----------------------------------------------------------------------
 
-write.report.md("report/advice_rb.md",
-                title = "Category 3 advice: rb rule",
-                advice = rb_advice,
-                table = rb_advice_table,
-                figures = c(
-                  "Biomass index trend (r) and biomass safeguard (b)" = "r_b_rb.png"
-                ))
+title <- "Category 3 advice: rb rule"
+data_figures <- c("Catch time series" = "data/catch.png")
+figures <- c(
+  "Biomass index trend (r) and biomass safeguard (b)" = "report/r_b_rb.png"
+)
+
+write.report.docx("report/advice_rb.docx", title, rb_advice_table,
+                  figures, data_figures)
+write.report.md("report/advice_rb.md", title, rb_advice_table,
+                figures, data_figures)

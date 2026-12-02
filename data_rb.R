@@ -1,11 +1,13 @@
 ## Preprocess data, write data tables
 
 ## Before:
-## After: catch.csv, index.csv (data/)
+## After: catch.csv, catch.png, index.csv (data/)
 
 library(TAF)
 library(cat3advice)
 library(dplyr)
+
+source("utilities.R")
 
 mkdir("data")
 
@@ -38,3 +40,11 @@ idx <- read.taf("boot/data/idx.csv")
 
 write.taf(catch, dir = "data")
 write.taf(idx, dir = "data")
+
+### ----------------------------------------------------------------------
+### Plot catches
+### ----------------------------------------------------------------------
+
+taf.png("data/catch.png")
+print(plot.catch(catch))
+dev.off()

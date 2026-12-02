@@ -2,7 +2,7 @@
 
 ## Before: model.RData (model/), chr_advice.csv (output/)
 ## After: i.png, b.png, f.png, lmean.png, hr.png, HR_target.png,
-##        chr_advice.csv, advice_chr.md (report/)
+##        chr_advice.csv, advice_chr.docx, advice_chr.md (report/)
 
 library(TAF)
 library(cat3advice)
@@ -56,26 +56,22 @@ dev.off()
 chr_advice_table <- read.taf("output/chr_advice_table.csv")
 write.taf(chr_advice_table, dir = "report")
 
-ft <- flextable(chr_advice_table)
-ft <- set_table_properties(ft, layout = "autofit", width = 1)
-
-doc <- read_docx()
-doc <- body_add_flextable(doc, ft)
-print(doc, target = "report/advice_chr.docx")
-
 ### ----------------------------------------------------------------------
-### Markdown report, rendered on GitHub
+### Reports: Word document, and Markdown rendered on GitHub
 ### ----------------------------------------------------------------------
 
-write.report.md("report/advice_chr.md",
-                title = "Category 3 advice: chr rule",
-                advice = chr_advice,
-                table = chr_advice_table,
-                figures = c(
-                  "Biomass index (I)" = "i_chr.png",
-                  "Biomass safeguard (b)" = "b_chr.png",
-                  "Fishing pressure proxy (f)" = "f_chr.png",
-                  "Mean catch length (Lmean)" = "lmean_chr.png",
-                  "Harvest rate history" = "hr_chr.png",
-                  "Target harvest rate (HR target)" = "HR_target_chr.png"
-                ))
+title <- "Category 3 advice: chr rule"
+data_figures <- c("Catch time series" = "data/catch.png")
+figures <- c(
+  "Biomass index (I)" = "report/i_chr.png",
+  "Biomass safeguard (b)" = "report/b_chr.png",
+  "Fishing pressure proxy (f)" = "report/f_chr.png",
+  "Mean catch length (Lmean)" = "report/lmean_chr.png",
+  "Harvest rate history" = "report/hr_chr.png",
+  "Target harvest rate (HR target)" = "report/HR_target_chr.png"
+)
+
+write.report.docx("report/advice_chr.docx", title, chr_advice_table,
+                  figures, data_figures)
+write.report.md("report/advice_chr.md", title, chr_advice_table,
+                figures, data_figures)
